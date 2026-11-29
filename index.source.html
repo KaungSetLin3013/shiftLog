@@ -6000,8 +6000,8 @@ function closeBreakDial(apply){
      The rail is built once from the sections that exist at that moment, so a section added later gets no button and can't be opened. */
 /* ShiftLog: "Download the Android app" banner. Shown on the website only, never inside the app. */
 (function(){
-  /* >>> Change this to your own GitHub release link (or set apkUrl in config.js). <<< */
-  var DEFAULT_URL='https://github.com/KaungSetLin3013/ShiftLog/releases/latest/download/ShiftLog.apk';
+  /* APK file sits next to index.html in the repo (served by GitHub Pages). Or set apkUrl in config.js. */
+  var DEFAULT_URL='ShiftLog.apk';
   var KEY='sl_apk_dismissed';
   var inApp=(location.hostname==='appassets.androidplatform.net')||(location.protocol==='app:');
   var ua=navigator.userAgent||'';
