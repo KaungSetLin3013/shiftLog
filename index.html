@@ -197,6 +197,19 @@ Object.keys(XL).forEach(t=>{T[t]=XL[t].T});const PALETTES=[{id:"default",label:"
 @media(min-width:641px){
   .container{padding-bottom:160px}
   #toast{bottom:136px}}
+
+/* ===== Android app download banner (web visitors only) ===== */
+.apk-banner{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;background:var(--surface);
+  border:1px solid var(--border);border-radius:16px;padding:12px 8px 12px 14px;margin:0 0 14px}
+.apk-txt{flex:1 1 200px;min-width:0}
+.apk-t{font-size:14px;font-weight:700;color:var(--text)}
+.apk-s{font-size:12px;line-height:1.35;color:var(--muted);margin-top:2px}
+.apk-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;
+  border-radius:12px;background:var(--accent);color:#000;font-size:14px;font-weight:800;text-decoration:none;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.apk-btn:focus-visible,.apk-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.apk-x{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--muted);
+  font-size:22px;line-height:1;cursor:pointer}
 </style>
 <script id="nx-script">
 /* ShiftLog: first steps, next-tab dot, dimmed tabs, clearer nav icons */
@@ -322,6 +335,46 @@ Object.keys(XL).forEach(t=>{T[t]=XL[t].T});const PALETTES=[{id:"default",label:"
       return r;
     };
   }
+})();
+</script>
+<script id="apk-script">
+/* ShiftLog: "Download the Android app" banner. Shown on the website only, never inside the app. */
+(function(){
+  /* >>> Change this to your own GitHub release link (or set apkUrl in config.js). <<< */
+  var DEFAULT_URL='https://github.com/KaungSetLin3013/ShiftLog/releases/latest/download/ShiftLog.apk';
+  var KEY='sl_apk_dismissed';
+  var inApp=(location.hostname==='appassets.androidplatform.net')||(location.protocol==='app:');
+  var ua=navigator.userAgent||'';
+  var isIOS=/iPhone|iPad|iPod/i.test(ua);
+  if(inApp||isIOS)return;                       /* an APK is useless there */
+  function dismissed(){try{return localStorage.getItem(KEY)==='1';}catch(e){return false;}}
+  var TXT={
+    en:{t:'Get the Android app',s:'After downloading, open the file and allow installs from this source if asked.',b:'Download APK',x:'Close'},
+    ja:{t:'Androidアプリを入手',s:'ダウンロード後、ファイルを開き、確認が出たら「この提供元を許可」を選んでください。',b:'APKをダウンロード',x:'閉じる'}
+  };
+  function tx(k){var l=(typeof lang==='string'&&lang)||'en';return (TXT[l]&&TXT[l][k])||TXT.en[k];}
+  function url(){var c=window.SHIFTLOG_CONFIG;return (c&&c.apkUrl)||DEFAULT_URL;}
+  function render(){
+    var host=document.getElementById('page-works');
+    if(!host||!host.parentNode)return;
+    var b=document.getElementById('apk-banner');
+    if(dismissed()){if(b&&b.parentNode)b.parentNode.removeChild(b);return;}
+    if(!b){
+      b=document.createElement('section');b.id='apk-banner';b.className='apk-banner';
+      host.parentNode.insertBefore(b,host);
+      b.addEventListener('click',function(e){
+        var x=e.target.closest&&e.target.closest('.apk-x');
+        if(x){try{localStorage.setItem(KEY,'1');}catch(err){}render();}
+      });
+    }
+    b.setAttribute('aria-label',tx('t'));
+    b.innerHTML='<div class="apk-txt"><div class="apk-t">'+tx('t')+'</div><div class="apk-s">'+tx('s')+'</div></div>'
+      +'<a class="apk-btn" id="apk-btn" href="'+url()+'" download rel="noopener">'+tx('b')+'</a>'
+      +'<button type="button" class="apk-x" aria-label="'+tx('x')+'">×</button>';
+  }
+  render();
+  var o=window.applyLang;
+  if(typeof o==='function'){window.applyLang=function(){var r=o.apply(this,arguments);try{render();}catch(e){}return r;};}
 })();
 </script>
 </body> </html>
