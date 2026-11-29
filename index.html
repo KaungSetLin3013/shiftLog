@@ -210,6 +210,9 @@ Object.keys(XL).forEach(t=>{T[t]=XL[t].T});const PALETTES=[{id:"default",label:"
 .apk-btn:focus-visible,.apk-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .apk-x{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--muted);
   font-size:22px;line-height:1;cursor:pointer}
+
+#sd-apk .apk-btn{width:100%}
+#sd-apk .apk-s{font-size:13px}
 </style>
 <script id="nx-script">
 /* ShiftLog: first steps, next-tab dot, dimmed tabs, clearer nav icons */
@@ -349,8 +352,8 @@ Object.keys(XL).forEach(t=>{T[t]=XL[t].T});const PALETTES=[{id:"default",label:"
   if(inApp||isIOS)return;                       /* an APK is useless there */
   function dismissed(){try{return localStorage.getItem(KEY)==='1';}catch(e){return false;}}
   var TXT={
-    en:{t:'Get the Android app',s:'After downloading, open the file and allow installs from this source if asked.',b:'Download APK',x:'Close'},
-    ja:{t:'Androidアプリを入手',s:'ダウンロード後、ファイルを開き、確認が出たら「この提供元を許可」を選んでください。',b:'APKをダウンロード',x:'閉じる'}
+    en:{t:'Get the Android app',st:'Android app',ss:'Download and install ShiftLog',s:'After downloading, open the file and allow installs from this source if asked.',b:'Download APK',x:'Close'},
+    ja:{t:'Androidアプリを入手',st:'Androidアプリ',ss:'ShiftLogをダウンロード',s:'ダウンロード後、ファイルを開き、確認が出たら「この提供元を許可」を選んでください。',b:'APKをダウンロード',x:'閉じる'}
   };
   function tx(k){var l=(typeof lang==='string'&&lang)||'en';return (TXT[l]&&TXT[l][k])||TXT.en[k];}
   function url(){var c=window.SHIFTLOG_CONFIG;return (c&&c.apkUrl)||DEFAULT_URL;}
@@ -372,9 +375,35 @@ Object.keys(XL).forEach(t=>{T[t]=XL[t].T});const PALETTES=[{id:"default",label:"
       +'<a class="apk-btn" id="apk-btn" href="'+url()+'" download rel="noopener">'+tx('b')+'</a>'
       +'<button type="button" class="apk-x" aria-label="'+tx('x')+'">×</button>';
   }
-  render();
+
+  /* ---- Settings > About > "Android app": always available, even after the banner is closed ---- */
+  function buildSettings(){
+    if(document.getElementById('sc-apk'))return;
+    var cred=document.getElementById('sc-credits');
+    if(!cred||!cred.parentNode)return;
+    var box=document.createElement('div');box.className='setting-collapse';box.id='sc-apk';
+    box.innerHTML=
+      '<button type="button" class="setting-toggle" id="st-apk" aria-expanded="false" aria-controls="sd-apk" onclick="toggleSettingSection(\'apk\')">'
+      +'<span class="sr-ico" style="--ic:var(--accent)" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 8v6m0 0-2.5-2.5M12 14l2.5-2.5M11 19h2"/></svg></span>'
+      +'<span class="st-text"><span class="setting-label" id="lbl-apk-title"></span><span class="setting-sub" id="lbl-apk-sub"></span></span>'
+      +'<span class="st-chev" aria-hidden="true">›</span></button>'
+      +'<div class="setting-detail" id="sd-apk" style="flex-direction:column;gap:12px">'
+      +'<div class="apk-s" id="apk-hint-s"></div>'
+      +'<a class="apk-btn" id="apk-btn-s" href="#" download rel="noopener"></a></div>';
+    cred.parentNode.insertBefore(box,cred);
+  }
+  function renderSettings(){
+    buildSettings();
+    var el=function(i){return document.getElementById(i);};
+    if(!el('sc-apk'))return;
+    el('lbl-apk-title').textContent=tx('st');
+    el('lbl-apk-sub').textContent=tx('ss');
+    el('apk-hint-s').textContent=tx('s');
+    var a=el('apk-btn-s');a.textContent=tx('b');a.setAttribute('href',url());
+  }
+  render();renderSettings();
   var o=window.applyLang;
-  if(typeof o==='function'){window.applyLang=function(){var r=o.apply(this,arguments);try{render();}catch(e){}return r;};}
+  if(typeof o==='function'){window.applyLang=function(){var r=o.apply(this,arguments);try{render();renderSettings();}catch(e){}return r;};}
 })();
 </script>
 </body> </html>
