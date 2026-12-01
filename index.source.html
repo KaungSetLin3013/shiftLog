@@ -6368,11 +6368,23 @@ function closeBreakDial(apply){
 #shift-list [data-sid]:hover,#shift-list [data-sid]:active{background:var(--surface2)!important}
 #shift-list [data-sid]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .se-hint{font-size:12px;color:var(--muted);margin:0 2px 8px}
-.se-prev{font-size:13px;font-weight:700;color:var(--accent);min-height:20px;padding:2px 2px 0}
-.se-actions{flex-wrap:wrap;gap:8px}
-.se-actions #se-del{margin-right:auto}
-#se-modal .modal:focus{outline:none}
 @media(max-width:640px){#shift-list .del-btn{min-width:40px;min-height:40px}}
+
+/* ---- the edit window: date + job / start - break - end / delete + save ---- */
+#se-modal .modal{max-width:440px;padding:56px 22px 22px}
+#se-modal .modal:focus{outline:none}
+.se-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:18px}
+.se-grid .field{min-width:0}
+#se-modal .field label{display:block;margin-bottom:6px}
+#se-modal .sd-btn{font-size:13px;padding:0 10px;gap:8px}
+#se-modal .field select{width:100%;text-overflow:ellipsis}
+.se-time{max-width:none;margin:0 0 4px}
+.se-prev{text-align:center;font-size:13px;font-weight:700;color:var(--accent);min-height:20px;margin:8px 0 0}
+.se-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}
+.se-actions .btn{min-height:48px;padding:0 24px;border-radius:12px}
+.se-actions #se-save{min-width:44%}
+/* the break dial and the calendar must open on top of the edit window */
+#break-dial-modal{z-index:260}
 </style>
 <script id="nx-script">
 /* ShiftLog: first steps, next-tab dot, dimmed tabs, clearer nav icons */
@@ -6580,8 +6592,19 @@ function closeBreakDial(apply){
   function p2(n){return (n<10?'0':'')+n;}
   function dStr(ts){var d=new Date(ts);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
   function tStr(ts){var d=new Date(ts);return p2(d.getHours())+':'+p2(d.getMinutes());}
+  function dShort(v){
+    if(!v)return '';
+    try{var a=v.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]).toLocaleDateString(LOC(),{year:'numeric',month:'short',day:'numeric'});}
+    catch(e){return v;}
+  }
 
   var editingId=null,lastFocus=null;
+
+  /* the date picker that Expenses and single-day shifts already use: register one more button for it */
+  try{SD_CFG.se={inp:'se-date',btn:'se-sd-btn',txt:'se-sd-unused'};}catch(e){}
+
+  var CAL='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+  var CLOCK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9.5 2.5h5M12 2.5V5"/></svg>';
 
   function build(){
     if($('se-modal'))return;
@@ -6590,27 +6613,42 @@ function closeBreakDial(apply){
     m.innerHTML=
       '<div class="modal" tabindex="-1">'
       +'<button type="button" class="modal-close" id="se-x" aria-label="Close">✕</button>'
-      +'<div class="modal-title" id="se-title"></div>'
-      +'<div class="modal-fields">'
-      +'<div class="field"><label id="se-l-date" for="se-date"></label><input type="date" id="se-date"></div>'
-      +'<div class="field"><label id="se-l-job" for="se-job"></label><select id="se-job"></select></div>'
-      +'<div class="field"><label id="se-l-start" for="se-start"></label><input type="time" id="se-start"></div>'
-      +'<div class="field"><label id="se-l-end" for="se-end"></label><input type="time" id="se-end"></div>'
-      +'<div class="field"><label id="se-l-break" for="se-break"></label><select id="se-break"></select></div>'
-      +'<div class="se-prev" id="se-prev" aria-live="polite"></div>'
+      +'<h2 class="sr-only" id="se-title"></h2>'
+      +'<div class="se-grid">'
+      +  '<div class="field"><label id="se-l-date"></label>'
+      +    '<button type="button" class="sd-btn" id="se-sd-btn" aria-haspopup="dialog" aria-expanded="false">'+CAL+'<span id="se-sd-text"></span></button>'
+      +    '<input type="date" id="se-date" class="sr-only" tabindex="-1" aria-hidden="true"></div>'
+      +  '<div class="field"><label id="se-l-job" for="se-job"></label><select id="se-job"></select></div>'
       +'</div>'
-      +'<div class="modal-actions se-actions">'
-      +'<button type="button" class="btn btn-del" id="se-del"></button>'
-      +'<button type="button" class="btn btn-ghost" id="se-cancel"></button>'
-      +'<button type="button" class="btn btn-primary" id="se-save"></button>'
+      +'<div class="time-line se-time">'
+      +  '<div class="field"><label id="se-l-start" for="se-start"></label><input type="time" id="se-start"></div>'
+      +  '<div class="field tl-break" role="group" aria-labelledby="se-l-break"><span class="sr-only" id="se-l-break"></span>'
+      +    '<button type="button" class="brk-dial-btn" data-select="se-break" aria-haspopup="dialog" aria-label="Break time">'+CLOCK+'<span class="brk-val">0</span></button>'
+      +    '<select id="se-break" hidden></select></div>'
+      +  '<div class="field"><label id="se-l-end" for="se-end"></label><input type="time" id="se-end"></div>'
+      +'</div>'
+      +'<div class="se-prev" id="se-prev" aria-live="polite"></div>'
+      +'<div class="se-actions">'
+      +  '<button type="button" class="btn btn-del" id="se-del"></button>'
+      +  '<button type="button" class="btn btn-primary" id="se-save"></button>'
       +'</div></div>';
     document.body.appendChild(m);
     m.addEventListener('click',function(e){if(e.target===m)close();});
     $('se-x').addEventListener('click',close);
-    $('se-cancel').addEventListener('click',close);
     $('se-save').addEventListener('click',save);
     $('se-del').addEventListener('click',del);
-    ['se-date','se-job','se-start','se-end','se-break'].forEach(function(id){
+    /* tapping the date button while the calendar is open should close it (not close it and re-open it) */
+    var skipClick=false;
+    window.addEventListener('pointerdown',function(e){
+      var p=$('sd-pop');
+      if(p&&!p.hidden&&e.target.closest&&e.target.closest('#se-sd-btn')){
+        e.stopPropagation();try{sdClose();}catch(x){}
+        skipClick=true;setTimeout(function(){skipClick=false;},400);
+      }
+    },true);
+    $('se-sd-btn').addEventListener('click',function(){if(skipClick){skipClick=false;return;}sdToggle('se');});
+    $('se-date').addEventListener('change',function(){$('se-sd-text').textContent=dShort(val('se-date'));preview();});
+    ['se-job','se-start','se-end','se-break'].forEach(function(id){
       $(id).addEventListener('input',preview);$(id).addEventListener('change',preview);
     });
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('open'))close();});
@@ -6619,7 +6657,7 @@ function closeBreakDial(apply){
   function findShift(id){for(var i=0;i<shifts.length;i++){if(shifts[i].id===id)return shifts[i];}return null;}
   function findWork(id){for(var i=0;i<works.length;i++){if(works[i].id===id)return works[i];}return null;}
 
-  /* work out the new numbers from what is typed in the form */
+  /* work out the new numbers from what is in the form */
   function compute(s){
     var date=val('se-date'),st=val('se-start'),en=val('se-end'),brk=parseInt(val('se-break'),10)||0,wid=val('se-job');
     if(!date||!st||!en)return null;
@@ -6656,15 +6694,15 @@ function closeBreakDial(apply){
     build();
     editingId=id;lastFocus=document.activeElement;
     $('se-title').textContent=tx('title');
-    $('se-l-date').textContent=tx('date');
-    $('se-l-job').textContent=tx('job');
+    $('se-l-date').textContent=lab('lbl-exp-date',tx('date'));
+    $('se-l-job').textContent=lab('lbl-col-work',tx('job'));
     $('se-l-start').textContent=lab('lbl-start-m','Start Time');
     $('se-l-end').textContent=lab('lbl-end-m','End Time');
     $('se-l-break').textContent=lab('lbl-break-m','Break');
     $('se-save').textContent=lab('btn-save-edit','Save');
-    $('se-cancel').textContent=lab('btn-cancel-edit','Cancel');
     $('se-del').textContent=tx('del');
     $('se-date').value=dStr(s.clockIn);
+    $('se-sd-text').textContent=dShort(val('se-date'));
     $('se-start').value=tStr(s.clockIn);
     $('se-end').value=tStr(s.clockOut);
     /* jobs */
@@ -6672,17 +6710,19 @@ function closeBreakDial(apply){
     for(i=0;i<works.length;i++){jh+='<option value="'+esc(works[i].id)+'">'+esc(works[i].name)+'</option>';if(works[i].id===s.workId)has=true;}
     if(!has)jh='<option value="'+esc(s.workId||'')+'">'+esc(s.workName||'?')+' '+esc(tx('gone'))+'</option>'+jh;
     $('se-job').innerHTML=jh;$('se-job').value=s.workId||'';
-    /* break: same choices as the add form */
-    var src=$('m-break'),bh=src?src.innerHTML:'<option value="0">0</option>';
-    $('se-break').innerHTML=bh;
+    /* break: same choices and the same dial as the add form */
+    var src=$('m-break');
+    $('se-break').innerHTML=src?src.innerHTML:'<option value="0">0</option>';
     var bv=String(s.breakMin||0);
     if(!$('se-break').querySelector('option[value="'+bv+'"]')){var o=document.createElement('option');o.value=bv;o.textContent=bv+' min';$('se-break').appendChild(o);}
     $('se-break').value=bv;
+    try{syncBreakChips();}catch(e){}
     preview();
     $('se-modal').classList.add('open');
     var box=$('se-modal').querySelector('.modal');if(box)box.focus();
   }
   function close(){
+    try{sdClose();}catch(e){}
     var m=$('se-modal');if(m)m.classList.remove('open');
     editingId=null;
     if(lastFocus&&lastFocus.focus){try{lastFocus.focus();}catch(e){}}
