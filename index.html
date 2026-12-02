@@ -401,12 +401,12 @@ Object.keys(XL).forEach(t=>{T[t]=XL[t].T});const PALETTES=[{id:"default",label:"
   var KEY='sl_apk_dismissed';
   var inApp=(location.hostname==='appassets.androidplatform.net')||(location.protocol==='app:');
   var ua=navigator.userAgent||'';
-  var isIOS=/iPhone|iPad|iPod/i.test(ua);
-  if(inApp||isIOS)return;                       /* an APK is useless there */
+  var isAndroid=/Android/i.test(ua)||!!(navigator.userAgentData&&navigator.userAgentData.platform==='Android');
+  if(inApp||!isAndroid)return;                  /* only Android phones can install an APK; the app itself never shows this */
   function dismissed(){try{return localStorage.getItem(KEY)==='1';}catch(e){return false;}}
   var TXT={
-    en:{t:'Get the Android app',st:'Android app',ss:'Download and install ShiftLog',s:'After downloading, open the file and allow installs from this source if asked.',b:'Download APK',x:'Close'},
-    ja:{t:'Androidアプリを入手',st:'Androidアプリ',ss:'ShiftLogをダウンロード',s:'ダウンロード後、ファイルを開き、確認が出たら「この提供元を許可」を選んでください。',b:'APKをダウンロード',x:'閉じる'}
+    en:{t:'Get the Android app',st:'Android app',ss:'Download and install ShiftLog',s:'After downloading, open the file and allow installs from this source if asked.',b:'Download app',x:'Close'},
+    ja:{t:'Androidアプリを入手',st:'Androidアプリ',ss:'ShiftLogをダウンロード',s:'ダウンロード後、ファイルを開き、確認が出たら「この提供元を許可」を選んでください。',b:'アプリをダウンロード',x:'閉じる'}
   };
   function tx(k){var l=(typeof lang==='string'&&lang)||'en';return (TXT[l]&&TXT[l][k])||TXT.en[k];}
   function url(){var c=window.SHIFTLOG_CONFIG;return (c&&c.apkUrl)||DEFAULT_URL;}
