@@ -13,6 +13,8 @@ Working part-time or across a few jobs? ShiftLog helps you log your shifts, see 
 
 - **Add your jobs** with hourly rate, daily transport fee, night-shift hours and bonus, income tax %, and payday.
 - **Log shifts** for one day or many days at once, with break times.
+- **Fix mistakes easily**: tap any shift to change its date, times or break, or delete it.
+- **See a whole day at once**: in Monthly, tap a date to open its details, then use the ✏️ pencil to edit any shift or expense.
 - **Auto-calculate wages**, including night-shift bonuses.
 - **See your month at a glance** on the calendar.
 - **Track expenses and recurring bills** so nothing sneaks up on you.
@@ -38,6 +40,8 @@ That's it! The checklist at the top will tick each step off for you.
 3. If Android asks, allow installs from that source, then tap **Install**.
 
 > Android may show an "unknown app" warning, because the app isn't from the Play Store. That's normal for apps you install from a file.
+
+On the website you can also find the download button under **Settings → Android app**, even after closing the banner at the top.
 
 **iPhone / iPad**
 Open [kaungsetlinn.com/shiftLog](https://kaungsetlinn.com/shiftLog/) in Safari, tap **Share**, then **Add to Home Screen**.
@@ -81,7 +85,7 @@ Only needed if you want account login and cloud sync.
 
 ### Point the download button at your own APK
 
-The website shows a "Get the Android app" banner. To change where it links, add `apkUrl` to `config.js`:
+The website shows a "Get the Android app" banner and a **Settings → Android app** button. To change where both link, add `apkUrl` to `config.js`:
 
 ```js
 apkUrl: 'https://github.com/YOUR-NAME/YOUR-REPO/releases/latest/download/ShiftLog.apk'
