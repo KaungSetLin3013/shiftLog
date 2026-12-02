@@ -403,7 +403,9 @@ Object.keys(XL).forEach(t=>{T[t]=XL[t].T});const PALETTES=[{id:"default",label:"
   var ua=navigator.userAgent||'';
   var isAndroid=/Android/i.test(ua)||!!(navigator.userAgentData&&navigator.userAgentData.platform==='Android');
   if(inApp)return;                              /* the installed app never shows this */
-  function dismissed(){try{return localStorage.getItem(KEY)==='1';}catch(e){return false;}}
+  /* Closing the banner only hides it for this visit. The Settings button is always there. */
+  try{localStorage.removeItem(KEY);}catch(e){}   /* forget the old "closed forever" flag */
+  function dismissed(){try{return sessionStorage.getItem(KEY)==='1';}catch(e){return false;}}
   var TXT={
     en:{n:'APK files install on Android phones only. On iPhone, open this page in Safari and tap Share, then Add to Home Screen.',t:'Get the Android app',st:'Android app',ss:'Download and install ShiftLog',s:'After downloading, open the file and allow installs from this source if asked.',b:'Download app',x:'Close'},
     ja:{n:'APKファイルはAndroidスマートフォン専用です。iPhoneではSafariでこのページを開き、共有→ホーム画面に追加を使ってください。',t:'Androidアプリを入手',st:'Androidアプリ',ss:'ShiftLogをダウンロード',s:'ダウンロード後、ファイルを開き、確認が出たら「この提供元を許可」を選んでください。',b:'アプリをダウンロード',x:'閉じる'}
@@ -421,7 +423,7 @@ Object.keys(XL).forEach(t=>{T[t]=XL[t].T});const PALETTES=[{id:"default",label:"
       host.parentNode.insertBefore(b,host);
       b.addEventListener('click',function(e){
         var x=e.target.closest&&e.target.closest('.apk-x');
-        if(x){try{localStorage.setItem(KEY,'1');}catch(err){}render();}
+        if(x){try{sessionStorage.setItem(KEY,'1');}catch(err){}render();}
       });
     }
     b.setAttribute('aria-label',tx('t'));
@@ -438,7 +440,7 @@ Object.keys(XL).forEach(t=>{T[t]=XL[t].T});const PALETTES=[{id:"default",label:"
     var box=document.createElement('div');box.className='setting-collapse';box.id='sc-apk';
     box.innerHTML=
       '<button type="button" class="setting-toggle" id="st-apk" aria-expanded="false" aria-controls="sd-apk" onclick="toggleSettingSection(\'apk\')">'
-      +'<span class="sr-ico" style="--ic:var(--accent)" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 8v6m0 0-2.5-2.5M12 14l2.5-2.5M11 19h2"/></svg></span>'
+      +'<span class="sr-ico" style="--ic:#ff9a4d" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 8v6m0 0-2.5-2.5M12 14l2.5-2.5M11 19h2"/></svg></span>'
       +'<span class="st-text"><span class="setting-label" id="lbl-apk-title"></span><span class="setting-sub" id="lbl-apk-sub"></span></span>'
       +'<span class="st-chev" aria-hidden="true">›</span></button>'
       +'<div class="setting-detail" id="sd-apk" style="flex-direction:column;gap:12px">'
